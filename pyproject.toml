@@ -32,10 +32,26 @@ notebooks = [
     "ipykernel>=7.2",
     "ipympl>=0.10",
 ]
+dev = [
+    "pytest>=9.2",
+    "ruff>=0.17",
+]
 
 [project.urls]
 Competition = "https://www.kaggle.com/competitions/birdclef-2026"
 
-[tool.setuptools]
-# Only dependencies for now; the shared code package will live in src/.
-packages = []
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+# Only the package and its tests. The notebooks are experiment records, kept as they ran.
+include = ["src/**/*.py", "tests/**/*.py"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# librosa imports audioread, which imports modules deprecated in Python 3.12.
+filterwarnings = ["ignore::DeprecationWarning:audioread"]
