@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "birdclef-2026"
+version = "1.0.0"
+description = "Animal sound classification for the BirdCLEF+ 2026 Kaggle competition"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Tim Neel" }]
+requires-python = ">=3.12"
+# Lower bounds are the versions the notebooks were run with.
+dependencies = [
+    "huggingface-hub>=1.9",
+    "librosa>=0.11",
+    "matplotlib>=3.10",
+    "numpy>=2.4",
+    "onnxruntime>=1.24",
+    "pandas>=2.3",
+    "scikit-learn>=1.8",
+    "scipy>=1.17",
+    "seaborn>=0.13",
+    "soundfile>=0.13",
+    "timm>=1.0.26",
+    "torch>=2.7",
+    "tqdm>=4.67",
+]
+
+[project.optional-dependencies]
+notebooks = [
+    "ipykernel>=7.2",
+    "ipympl>=0.10",
+]
+
+[project.urls]
+Competition = "https://www.kaggle.com/competitions/birdclef-2026"
+
+[tool.setuptools]
+# Only dependencies for now; the shared code package will live in src/.
+packages = []
