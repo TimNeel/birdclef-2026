@@ -17,7 +17,7 @@ raw/
 ├── taxonomy.csv                  # the 234 target species and their class
 ├── train_audio/                  # the focal recordings (.ogg, 32 kHz), one folder per species (206 species)
 ├── train_soundscapes/            # 10,658 one-minute field recordings from the Pantanal, Brazil
-├── train_soundscapes_labels.csv  # species heard in each 5-second segment, for 66 of the soundscapes
+├── train_soundscapes_labels.csv  # species heard in each 5-second segment, for 66 of the soundscapes (every row appears twice)
 ├── test_soundscapes/             # empty: Kaggle fills it when it runs a submission notebook
 ├── sample_submission.csv
 └── recording_location.txt

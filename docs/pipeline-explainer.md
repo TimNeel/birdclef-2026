@@ -1,6 +1,6 @@
-# nb17 Pipeline — Visual Explainer
+# How bird_v17 learns from Perch
 
-> This document explains `17_training_perch_distill.ipynb` from top to bottom.
+> A visual walk through [`17_training_perch_distill`](../notebooks/02_stage1_supervised/17_training_perch_distill.ipynb), the notebook that trains bird_v17, the CNN in the best submissions. The model and the loss are in [`src/birdclef/models.py`](../src/birdclef/models.py).
 
 ---
 
@@ -9,7 +9,7 @@
 ```mermaid
 flowchart LR
     subgraph PHASE1["Phase 1 — Run Once (Pre-computation)"]
-        A[("🎵 Audio files\n26,000 .ogg files")] --> B["Perch v2\n(Google's expert model)"]
+        A[("🎵 Audio files\n35,549 .ogg files")] --> B["Perch v2\n(Google's expert model)"]
         B --> C[("💾 Cached embeddings\n.npy files on disk\none per audio file")]
     end
 
@@ -22,13 +22,13 @@ flowchart LR
     PHASE1 --> PHASE2
 ```
 
-**Why two phases?** Perch is slow (~1-3 hours to process all files). By caching its output once, training can reuse those cached numbers every epoch without re-running Perch.
+**Why two phases?** Perch is slow (about 2–5 hours on a CPU for all files). By caching its output once, training can reuse those cached numbers every epoch without re-running Perch.
 
 ---
 
 ## Phase 1 in Detail — What is Perch doing?
 
-Perch is Google's bird audio model, trained on millions of expert-labelled recordings. It listens to 5 seconds of audio and produces a **1280-dimensional embedding** — a list of 1280 numbers that encode "what does this audio sound like?".
+Perch is Google's bird audio model, trained on millions of expert-labelled recordings. It listens to 5 seconds of audio and produces a **1536-dimensional embedding** — a list of 1536 numbers that encode "what does this audio sound like?".
 
 ```
 5 seconds of audio (160,000 samples)
@@ -41,18 +41,18 @@ Perch is Google's bird audio model, trained on millions of expert-labelled recor
            │
            ▼
   [0.23, -1.1, 0.87, ..., 0.44]
-   ←────── 1280 numbers ──────►
+   ←────── 1536 numbers ──────►
    
    saved as: perch_embeddings/train_audio/ashgre1/XC12345.npy
 ```
 
-We do this for all ~26,000 training audio files. Perch understands 203 of our 234 species from its own training. Think of it as a very knowledgeable expert whose "opinion" (the embedding) we want our model to learn from.
+We do this for all 35,549 training audio files. Perch understands 203 of our 234 species from its own training. Think of it as a very knowledgeable expert whose "opinion" (the embedding) we want our model to learn from.
 
 ---
 
 ## What Does "B" Mean in Tensor Shapes?
 
-Throughout this document you'll see shapes like `[B × 234]` or `[B × 1280]`. **B is the batch size** — the number of audio clips processed together in one forward pass (32 locally, 64 on Kaggle).
+Throughout this document you'll see shapes like `[B × 234]` or `[B × 1536]`. **B is the batch size** — the number of audio clips processed together in one forward pass (32 locally, 64 on Kaggle).
 
 Processing in batches is more efficient than one clip at a time because the GPU can do all 32 in parallel. After training is done, the batch dimension disappears — at inference you can run one clip at a time if you want.
 
@@ -105,7 +105,7 @@ Each training step looks like this:
   (loaded from .npy,                                                      
    pre-computed in Phase 1)                                               
          │                                                                
-         │  [B × 1280]  perch_emb  ◄── this comes from DISK, not the model
+         │  [B × 1536]  perch_emb  ◄── this comes from DISK, not the model
          │                                                                
 ┌────────┼────────────────────────────────────────────────────────────────┐
 │        │  ONE BATCH (32 audio clips)                                    │
@@ -122,7 +122,7 @@ Each training step looks like this:
 │                                     LSE pooling    GAP pooling          │
 │                                          │           │                  │
 │                                          ▼           ▼                  │
-│                                     [B × 234]    [B × 1280]            │
+│                                     [B × 234]    [B × 1536]            │
 │                                     logits       student_emb            │
 │                                          │           │   ▲              │
 │                              ┌───────────┘           │   │ compare      │
@@ -159,7 +159,7 @@ Low score  = wrong or uncertain.
 ### Loss 2 — Distillation MSE: "Do your internal features match Perch's?"
 
 ```
-student_emb:  [0.23, -1.1, 0.87, ..., 0.44]   ← our model's internal features (1280 numbers)
+student_emb:  [0.23, -1.1, 0.87, ..., 0.44]   ← our model's internal features (1536 numbers)
 perch_emb:    [0.21, -0.9, 0.91, ..., 0.41]   ← Perch's cached answer (loaded from .npy)
 
 Both are L2-normalised first (scaled to length 1.0), then we measure distance.
@@ -173,7 +173,7 @@ even though our model is much smaller and faster.
 
 $$\text{Total Loss} = \underbrace{\text{BCE}(\text{logits}, \text{labels})}_{\text{"predict species correctly"}} + 0.1 \times \underbrace{\text{MSE}(\hat{e}_{student}, \hat{e}_{perch})}_{\text{"think like Perch internally"}}$$
 
-The `0.1` weight means distillation is a gentle nudge — 10× weaker than classification. This is conservative and may be worth increasing.
+The `0.1` weight means distillation is a gentle nudge — 10× weaker than classification. Doubling it to 0.2 (bird_v18) lowered validation AUROC from 0.8424 to 0.8139.
 
 ---
 
@@ -188,11 +188,11 @@ Input mel spectrogram
 │           HGNetV2-B0 Backbone               │
 │   (pretrained on ImageNet, fine-tuned)       │
 │                                             │
-│   128×312 → 64×156 → 32×78 → 16×39 → ...   │
+│   128×312 → 32×78 → 16×39 → 8×20 → 4×10    │
 │   (series of convolutions, reducing size)   │
 └─────────────────────────────────────────────┘
          │
-         │  feature map [batch × C × H × W]
+         │  feature map [batch × 2048 × 4 × 10]
          │  (grid of rich audio features)
          │
     ┌────┴────┐
@@ -205,11 +205,11 @@ Input mel spectrogram
     │         │
     ▼         ▼
  Linear     Linear
- (234)      (1280)
+ (234)      (1536)
     │         │
     ▼         ▼
  logits    student_emb
-[B×234]    [B×1280]
+[B×234]    [B×1536]
     │         │
     ▼         ▼
   BCE       MSE vs
@@ -279,6 +279,8 @@ Test soundscape (5-second window)
 
 Perch is **never called at inference time**. The student (HGNetV2) has already learned from Perch during training. The submission only uses the fast, small HGNetV2 model.
 
+That is how v17 was submitted on its own ([`05_submission`](../notebooks/06_submission/05_submission.ipynb)). The best submissions run Perch at inference as well, to blend v17's scores with Perch prototype scores (see the [experiment log](experiment-log.md#ensembles-and-post-processing)).
+
 ---
 
 ## Summary: Why Does This Work?
@@ -291,15 +293,16 @@ Perch is **never called at inference time**. The student (HGNetV2) has already l
 | **MixUp** | Teaches robustness to overlapping calls |
 | **SpecAugment** | Teaches robustness to missing frequency/time bands |
 | **LSE pooling** | Sensitive to brief, localised bird calls |
-| **Stop gradient (frozen Perch)** | Perch never changes — it's the stable target. Only HGNetV2 learns |
+| **Frozen teacher** | Perch never changes: its embeddings are computed once and cached. Only HGNetV2 learns |
 
 ---
 
-## Current Status (as of Epoch ~19/30)
+## Result
 
-| Metric | Value |
-|--------|-------|
-| Best val AUROC so far | **0.8424** |
-| Baseline (nb13, v15) | 0.8055 local / 0.856 LB |
-| Improvement | +0.037 local AUROC |
-| Distill loss | ~0.0009 (very small — DISTILL_WEIGHT=0.1 may be too low) |
+| Model | Distillation weight | Val AUROC | Public | Private |
+|-------|---------------------|-----------|--------|---------|
+| bird_v15 | none | 0.8416 | 0.85670 | 0.86838 |
+| **bird_v17** | 0.1 | **0.8424** | **0.87692** | **0.88355** |
+| bird_v18 | 0.2 | 0.8139 | — | — |
+
+Validation AUROC peaked at epoch 19. The distillation loss stayed tiny next to BCE (about 0.0009), and validation AUROC barely moved, yet v17 scored 0.020 higher than v15 on the public leaderboard. A stronger weight (v18) did worse. v17 is the CNN in every top submission; the [experiment log](experiment-log.md) has the full history.

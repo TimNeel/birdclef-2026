@@ -1,6 +1,6 @@
 # BirdCLEF+ 2026 — Concepts Explained
 
-A growing reference of ML concepts encountered in this project.
+Short explanations of the ML concepts this project uses.
 
 ---
 
@@ -34,11 +34,11 @@ The student now has two teachers:
 
 - **Teacher**: Google Perch v2 — a large model trained on millions of expert-labelled bird recordings
 - **Student**: HGNetV2-B0 — our fast, competition-sized model
-- **What is transferred**: Perch's 1280-dim *embedding vectors* (not its class predictions)
+- **What is transferred**: Perch's 1536-dim *embedding vectors* (not its class predictions)
 - **Loss term**: `MSE(normalize(student_emb), normalize(perch_emb))`
 - **Why normalize**: Normalising to unit length before MSE is equivalent to minimising cosine distance. It forces the student to match the *direction* of Perch's embedding, not just its scale.
 - **Perch is frozen**: gradients never flow through it. It is pre-run once per file and results cached as `.npy`.
-- **At inference**: only HGNetV2 runs. Perch is never called again. Distillation is a training-time-only technique.
+- **At inference**: only HGNetV2 runs. Perch is never called again. Distillation is a training-time-only technique. (The best submissions still run Perch, to blend in its prototype scores.)
 
 ### Analogy
 
@@ -46,18 +46,20 @@ Think of Perch as an expert ornithologist who has listened to millions of record
 
 ### Why it helps
 
-- Perch already understands 203/234 of our species with zero-shot LB ≈ 0.825
+- Perch already recognises 203 of our 234 species; a public zero-shot Perch baseline scored about 0.825 on the leaderboard
 - Its embedding space organises sounds so similar species are geometrically close together
 - By pulling HGNetV2's feature space toward this organisation, HGNetV2 inherits Perch's acoustic understanding as a *prior*, then refines it with our labelled data
 
 ### Key config knob: `DISTILL_WEIGHT`
 
-| Value | Effect |
-|-------|--------|
-| 0.0 | Pure BCE — no distillation (same as nb13) |
-| 0.1 | Conservative — distillation nudges but doesn't dominate |
-| 0.5–1.0 | Strong distillation — try if val AUROC doesn't improve at 0.1 |
-| > 1.0 | Risk of distillation overwhelming the supervised signal |
+| Value | Model | Val AUROC |
+|-------|-------|-----------|
+| 0.0 | bird_v15: no distillation | 0.8416 |
+| 0.1 | bird_v17: distillation nudges but doesn't dominate | **0.8424** |
+| 0.2 | bird_v18 | 0.8139 |
+| 1.0 with stop-gradient | bird_v19: distillation alone trains the backbone | 0.5927 |
+
+0.1 also gave the best leaderboard score: public 0.87692, against 0.85670 without distillation.
 
 ---
 
@@ -122,7 +124,7 @@ Forum data: Tawara ablation showed Linear 0.856 → AttnSED 0.863 → **LSEHead 
 ```
 Raw audio (5s window)
     ↓
-Perch v2 (frozen) → 1280-dim embedding per window
+Perch v2 (frozen) → 1536-dim embedding per window
     ↓
 ProtoSSM  — learns prototype embeddings per species, classifies by similarity
     ↓
