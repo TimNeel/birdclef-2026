@@ -1,0 +1,34 @@
+# ── Data & models (large binaries — kept outside git) ─────────────────────
+data/
+models/
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.pkl
+*.npy
+*.npz
+*.ogg
+*.wav
+
+# ── Python environment & caches ───────────────────────────────────────────
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# ── Experiment tracking ───────────────────────────────────────────────────
+mlflow.db
+mlruns/
+
+# ── Jupyter ───────────────────────────────────────────────────────────────
+.ipynb_checkpoints/
+
+# ── Secrets ───────────────────────────────────────────────────────────────
+.env
+kaggle.json
+
+# ── macOS ─────────────────────────────────────────────────────────────────
+.DS_Store
