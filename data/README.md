@@ -31,9 +31,10 @@ Each notebook builds the caches it needs on its first run and reuses them after 
 
 | Path | Built by | Contents |
 |---|---|---|
-| `mels/` | [`01_audio_exploration`](../notebooks/02_stage1_supervised/01_audio_exploration.ipynb) | First log-mel cache, one `.npy` per recording |
+| `mels_exploration_256mel/` | [`01_audio_exploration`](../notebooks/02_stage1_supervised/01_audio_exploration.ipynb) | First log-mel cache: 256 bins, librosa defaults, one `.npy` per recording |
 | `mels_128mel_2048fft_512hop/` | [`02_training`](../notebooks/02_stage1_supervised/02_training.ipynb), then reused by most training notebooks | Main 128-bin log-mel cache: `train/` (per species) and `soundscape_segments/` (5-second soundscape segments). From [`13_training_waveform_mixup`](../notebooks/02_stage1_supervised/13_training_waveform_mixup.ipynb) on it also has `train_wav/`: decoded waveforms for waveform MixUp |
-| `mels_256mel_2048fft_512hop/` | [`06_training_v5`](../notebooks/02_stage1_supervised/06_training_v5.ipynb), [`10_training_256mels`](../notebooks/02_stage1_supervised/10_training_256mels.ipynb) | 256-bin variant |
+| `mels_256mel_2048fft_512hop_20to15000hz/` | [`06_training_v5`](../notebooks/02_stage1_supervised/06_training_v5.ipynb) | 256-bin variant limited to 20–15,000 Hz |
+| `mels_256mel_2048fft_512hop/` | [`10_training_256mels`](../notebooks/02_stage1_supervised/10_training_256mels.ipynb) | 256-bin variant over the full frequency range |
 | `mels_192mel_4096fft_625hop/` | [`16_training_20s_192mels`](../notebooks/02_stage1_supervised/16_training_20s_192mels.ipynb) | 192-bin variant for 20-second windows |
 | `mels_224mel_716hop/` | [`20_backbone_perch_distill`](../notebooks/02_stage1_supervised/20_backbone_perch_distill.ipynb), reused by [`21_head_training`](../notebooks/02_stage1_supervised/21_head_training.ipynb) | 224 × 224 mels for backbone distillation |
 | `perch_onnx/` | Downloaded from Hugging Face ([`justinchuby/Perch-onnx`](https://huggingface.co/justinchuby/Perch-onnx)) by [`17_training_perch_distill`](../notebooks/02_stage1_supervised/17_training_perch_distill.ipynb) and later notebooks | Google's Perch v2 bird-sound model as ONNX (`perch_v2.onnx`, 390 MB) and its label list |
