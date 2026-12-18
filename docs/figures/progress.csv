@@ -1,0 +1,20 @@
+submission,notebook,description,public,private,milestone
+1,05_submission/01_submission,EfficientNet-B0 trained on train_audio and labelled soundscapes,0.82365,0.81506,EfficientNet-B0 baseline
+2,05_submission/02_submission,"2.5-second stride and smoothing, checkpoint not recorded",0.84358,0.84434,Overlapping windows + smoothing
+3,05_submission/02_submission,"Second version, checkpoint not recorded",0.83979,0.84919,
+4,05_submission/03_submission,bird_v8: fine-tuned on its own pseudo-labels,0.85126,0.86581,Fine-tuned on its own pseudo-labels
+5,05_submission/03_submission,bird_v4,0.84119,0.86234,
+6,05_submission/03_submission,bird_v12: 256 mel bins,0.83027,0.83615,
+7,05_submission/03_submission,bird_v13: larger validation set,0.83685,0.83079,
+8,05_submission/04_submission,bird_v14: HGNetV2-B0 and LSE head,0.83051,0.81133,
+9,05_submission/04_submission,bird_v15: + waveform MixUp and OneCycleLR,0.85670,0.86838,HGNetV2 + waveform MixUp
+10,05_submission/05_submission,bird_v17: + Perch distillation,0.87692,0.88355,Distilled from Perch v2
+11,05_submission/06_submission_perch_cosine,"Perch prototypes, an earlier prototype file",0.87949,0.89350,
+12,05_submission/06_submission_perch_cosine,Perch prototypes,0.88296,0.89407,Perch prototypes alone
+13,05_submission/07_submission_ensemble,"v17 + Perch, alpha 0.4",0.90353,0.91357,CNN + Perch blend
+14,05_submission/07_submission_ensemble,"v17 + Perch, alpha 0.5",0.90323,0.91360,
+15,05_submission/08_submission_ensemble_prior,v17 + Perch × hour and site prior,0.90431,0.91607,
+16,05_submission/08_submission_ensemble_prior,"v17 + Perch × hour, month and site prior",0.90537,0.91691,× spatiotemporal prior
+17,05_submission/08_submission_ensemble_prior,"ns1 + Perch × prior, alpha 0.4",0.88560,0.89861,
+18,05_submission/09_submission_valley_fill,v17 + Perch + valley-fill smoothing,0.90419,0.91656,
+19,05_submission/08_submission_ensemble_prior,"ns1 + Perch × prior, alpha 0.65",0.87590,0.88378,
