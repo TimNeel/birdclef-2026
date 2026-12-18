@@ -14,7 +14,7 @@ My solution to [BirdCLEF+ 2026](https://www.kaggle.com/competitions/birdclef-202
 ## Summary
 
 - **The task:** for every 5-second window of the hidden test soundscapes, predict which of the 234 species are calling, scored by macro ROC-AUC. Predictions run in a Kaggle notebook: CPU only, no internet, at most 90 minutes.
-- **The difficulty:** 98% of the 35,549 labelled training recordings are birds, but two-thirds of the labels in the soundscapes are amphibians, and 28 species have no training recordings at all. Of the 10,658 training soundscapes, only 66 are labelled.
+- **The difficulty:** the 35,549 training recordings each centre on one species, while the test soundscapes are long field recordings with several species calling at once. 28 species have no training recordings at all, and of the 10,658 training soundscapes, only 66 are labelled.
 - **The final pipeline:** a CNN that learned from Google's Perch v2 model, blended with Perch's own embedding similarity, then weighted by a spatiotemporal prior: how active each species is at that hour, month and recording site.
 
 ```mermaid
