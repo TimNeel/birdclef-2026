@@ -1,6 +1,9 @@
 # ── Data & models (large binaries — kept outside git) ─────────────────────
-data/
-models/
+# Only the READMEs that describe these folders are tracked.
+/data/*
+!/data/README.md
+/models/*
+!/models/README.md
 *.pt
 *.pth
 *.ckpt
@@ -10,6 +13,9 @@ models/
 *.npz
 *.ogg
 *.wav
+
+# ── Local submission files written by the notebooks ───────────────────────
+submission*.csv
 
 # ── Python environment & caches ───────────────────────────────────────────
 .venv/
