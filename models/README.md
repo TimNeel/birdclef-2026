@@ -10,7 +10,7 @@ Git doesn't track the checkpoints (about 6.5 GB). The notebooks save them here:
 | `bird_ns1_*.pt` | [`05_noisy_student_iter1`](../notebooks/04_stage2_self_training/05_noisy_student_iter1.ipynb) | Noisy-student model trained on pseudo-labels |
 | `stage2_pseudo_labels.pkl`, `iter2_pseudo_labels.pkl` | [`01_pseudo_label_stage2`](../notebooks/04_stage2_self_training/01_pseudo_label_stage2.ipynb), [`02_iteration2`](../notebooks/04_stage2_self_training/02_iteration2.ipynb) | Cached pseudo-labelled training examples |
 
-The CNN in the best leaderboard submissions is `bird_v17_best.pt`, trained by [`17_training_perch_distill`](../notebooks/02_stage1_supervised/17_training_perch_distill.ipynb). Version numbers follow the [experiment log](../docs/experiment-log.md), not the notebook numbers: for example, [`13_training_waveform_mixup`](../notebooks/02_stage1_supervised/13_training_waveform_mixup.ipynb) trains `bird_v15`. A few checkpoint names collide; see [Checkpoint names](../docs/experiment-log.md#checkpoint-names).
+The CNN in the best submissions is `bird_v17_best.pt`, trained by [`17_training_perch_distill`](../notebooks/02_stage1_supervised/17_training_perch_distill.ipynb). Version numbers follow the [experiment log](../docs/experiment-log.md), not the notebook numbers: for example, [`13_training_waveform_mixup`](../notebooks/02_stage1_supervised/13_training_waveform_mixup.ipynb) trains `bird_v15`. A few checkpoint names collide; see [Checkpoint names](../docs/experiment-log.md#checkpoint-names).
 
 ## Running the submission notebooks on Kaggle
 

@@ -305,4 +305,4 @@ That is how v17 was submitted on its own ([`05_submission`](../notebooks/05_subm
 | **bird_v17** | 0.1 | **0.8424** | **0.87692** | **0.88355** |
 | bird_v18 | 0.2 | 0.8139 | — | — |
 
-Validation AUROC peaked at epoch 19. The distillation loss stayed tiny next to BCE (about 0.0009), and validation AUROC barely moved, yet v17 scored 0.020 higher than v15 on the public leaderboard. A stronger weight (v18) did worse. v17 is the CNN in every top submission; the [experiment log](experiment-log.md) has the full history.
+Validation AUROC peaked at epoch 19. The distillation loss stayed tiny next to BCE (about 0.0009), and validation AUROC barely moved, yet v17 scored 0.020 higher than v15 on the public test set. A stronger weight (v18) did worse. v17 is the CNN in every top submission; the [experiment log](experiment-log.md) has the full history.

@@ -1,8 +1,8 @@
 # Notebooks
 
-All 46 notebooks from the competition, grouped by stage. Each one starts with its goal, what it builds on and its result. The [experiment log](../docs/experiment-log.md) has the same results in the order they were run, with every leaderboard submission.
+All 46 notebooks from the competition, grouped by stage. Each one starts with its goal, what it builds on and its result. The [experiment log](../docs/experiment-log.md) has the same results in the order they were run, with every submission.
 
-**Scores.** *Val AUROC* is macro ROC-AUC on labelled soundscape windows held out from training. Values marked \* come from the small 158-window split used for v4 to v12, which ran about 0.10 above the leaderboard; compare them only with each other ([details](../docs/experiment-log.md#how-the-scores-were-measured)). *Public* and *Private* are Kaggle leaderboard scores.
+**Scores.** *Val AUROC* is macro ROC-AUC on labelled soundscape windows held out from training. Values marked \* come from the small 158-window split used for v4 to v12, which ran about 0.10 above the public test score; compare them only with each other ([details](../docs/experiment-log.md#how-the-scores-were-measured)). *Public* and *Private* are Kaggle leaderboard scores.
 
 ## The path to the best submission
 
@@ -32,7 +32,7 @@ All 46 notebooks from the competition, grouped by stage. Each one starts with it
 | [`03_training_sed`](02_stage1_supervised/03_training_sed.ipynb) | v3 | Attention-based sound event detection (SED) head | 0.5765 | | |
 | [`04_training_with_soundscapes`](02_stage1_supervised/04_training_with_soundscapes.ipynb) | v4 | + labelled soundscape windows in training | 0.9438\* | 0.84119 | 0.86234 |
 | [`05_training_all_windows`](02_stage1_supervised/05_training_all_windows.ipynb) | v5 | Every window, EfficientNet-B3, focal loss | 0.7113\* | | |
-| [`06_training_v5`](02_stage1_supervised/06_training_v5.ipynb) | v6 | BirdCLEF 2025 5th-place recipe | 0.4937\* | | |
+| [`06_training_v5`](02_stage1_supervised/06_training_v5.ipynb) | v6 | 256 mels, Noisy Student B3, warmup + cosine LR | 0.4937\* | | |
 | [`07_training_energy_windows`](02_stage1_supervised/07_training_energy_windows.ipynb) | v7 | Training crops sampled by energy | 0.9358\* | | |
 | [`08_random_offset_crop`](02_stage1_supervised/08_random_offset_crop.ipynb) | | A new random crop offset every epoch | not recorded | | |
 | [`09_sed_stage1`](02_stage1_supervised/09_sed_stage1.ipynb) | v10, v11 | SED head on 20- and 10-second windows | not comparable | | |
@@ -51,7 +51,7 @@ All 46 notebooks from the competition, grouped by stage. Each one starts with it
 | [`23_perch_prototype_cosine`](02_stage1_supervised/23_perch_prototype_cosine.ipynb) | | Cosine similarity to per-species Perch prototypes | 0.880 on 47 species | 0.88296 | 0.89407 |
 | [`24_full_segment_cache`](02_stage1_supervised/24_full_segment_cache.ipynb) | | Perch embeddings for every 5-second window | embedding cache | | |
 
-There is no notebook 15. Notebook 23's leaderboard scores come from its submission, [`06_submission_perch_cosine`](05_submission/06_submission_perch_cosine.ipynb).
+There is no notebook 15. Notebook 23's test scores come from its submission, [`06_submission_perch_cosine`](05_submission/06_submission_perch_cosine.ipynb).
 
 ## `03_pseudo_labeling`
 
@@ -68,7 +68,7 @@ There is no notebook 15. Notebook 23's leaderboard scores come from its submissi
 | [`03_temporal_prior`](04_stage2_self_training/03_temporal_prior.ipynb) | Weight each species' score by its activity at that hour, month and site | Part of the best submission: public 0.90537, private 0.91691 |
 | [`04_temporal_smoothing`](04_stage2_self_training/04_temporal_smoothing.ipynb) | Smooth over neighbouring windows with a per-species activity threshold | −0.001 macro AUROC locally |
 | [`05_noisy_student_iter1`](04_stage2_self_training/05_noisy_student_iter1.ipynb) | bird_ns1: every example mixed with a pseudo-labelled soundscape window | Val 0.8838, yet worse in the ensemble: public 0.88560, private 0.89861 |
-| [`06_alpha_calibration`](04_stage2_self_training/06_alpha_calibration.ipynb) | Re-tune the blend weight for ns1 | α = 0.65 locally; worse on the leaderboard (public 0.87590) |
+| [`06_alpha_calibration`](04_stage2_self_training/06_alpha_calibration.ipynb) | Re-tune the blend weight for ns1 | α = 0.65 locally; worse on the test set (public 0.87590) |
 
 ## `05_submission`: Kaggle inference notebooks
 
@@ -84,7 +84,7 @@ There is no notebook 15. Notebook 23's leaderboard scores come from its submissi
 | [`08_submission_ensemble_prior`](05_submission/08_submission_ensemble_prior.ipynb) | The ensemble × hour, month and site prior | **0.90537** | **0.91691** |
 | [`09_submission_valley_fill`](05_submission/09_submission_valley_fill.ipynb) | The ensemble + valley-fill smoothing | 0.90419 | 0.91656 |
 
-Where a notebook was submitted more than once, the table shows the run with the best public score; the experiment log lists [every submission](../docs/experiment-log.md#all-leaderboard-submissions).
+Where a notebook was submitted more than once, the table shows the run with the best public score; the experiment log lists [every submission](../docs/experiment-log.md#all-submissions).
 
 ## Running the notebooks
 
