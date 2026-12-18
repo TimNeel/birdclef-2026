@@ -115,45 +115,6 @@ Forum data: Tawara ablation showed Linear 0.856 → AttnSED 0.863 → **LSEHead 
 
 ---
 
-## ProtoSSM / ResidualSSM (yukiZ's 0.928 baseline)
-
-**One-line summary**: A sequence model stacked on top of frozen Perch embeddings that classifies by comparing windows to learned *species prototypes*.
-
-### The pipeline
-
-```
-Raw audio (5s window)
-    ↓
-Perch v2 (frozen) → 1536-dim embedding per window
-    ↓
-ProtoSSM  — learns prototype embeddings per species, classifies by similarity
-    ↓
-ResidualSSM — refines with a residual (skip-connection) SSM block
-    ↓
-MLP probe per species → probability
-    ↓
-Site/time priors (post-processing)
-```
-
-### What is an SSM?
-
-A **State Space Model** is an alternative to Transformers for processing sequences. It is more memory-efficient and better at long sequences. Used here to process the sequence of 5s windows in a soundscape with temporal context rather than treating each window independently.
-
-### Why it achieves 0.928
-
-Perch already knows bird acoustics deeply. The SSM never needs to learn low-level audio features — it only needs to learn *which regions of Perch's embedding space* correspond to each species, a much simpler problem.
-
-### Trade-off vs. nb17 distillation
-
-| | Perch + ProtoSSM | nb17 KD |
-|---|---|---|
-| Perch at inference | ✅ Yes — runs on every window | ❌ No — trained away |
-| Inference speed | Slow (Perch is large) | Fast (HGNetV2 only) |
-| Ceiling | ~0.928+ | Lower, but faster |
-| Kaggle time limit friendly | Borderline | Yes |
-
----
-
 ## Waveform MixUp
 
 **One-line summary**: Blend two raw audio clips together before computing the mel spectrogram, with labels blended by the same ratio.

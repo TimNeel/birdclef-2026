@@ -279,7 +279,7 @@ Test soundscape (5-second window)
 
 Perch is **never called at inference time**. The student (HGNetV2) has already learned from Perch during training. The submission only uses the fast, small HGNetV2 model.
 
-That is how v17 was submitted on its own ([`05_submission`](../notebooks/06_submission/05_submission.ipynb)). The best submissions run Perch at inference as well, to blend v17's scores with Perch prototype scores (see the [experiment log](experiment-log.md#ensembles-and-post-processing)).
+That is how v17 was submitted on its own ([`05_submission`](../notebooks/05_submission/05_submission.ipynb)). The best submissions run Perch at inference as well, to blend v17's scores with Perch prototype scores (see the [experiment log](experiment-log.md#ensembles-and-post-processing)).
 
 ---
 
