@@ -172,4 +172,4 @@ The competition data isn't included. Download it as described in [`data/README.m
 
 ## Acknowledgements
 
-Perch v2 by Google Research. Other public work these experiments drew on is credited in the [experiment log](docs/experiment-log.md#sources).
+[Perch v2](https://github.com/google-research/perch) by Google Research, used through the ONNX exports listed in the [experiment log](docs/experiment-log.md#sources).

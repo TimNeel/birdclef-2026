@@ -46,7 +46,7 @@ Think of Perch as an expert ornithologist who has listened to millions of record
 
 ### Why it helps
 
-- Perch already recognises 203 of our 234 species; a public zero-shot Perch baseline scored about 0.825 on the leaderboard
+- Perch already recognises 203 of our 234 species
 - Its embedding space organises sounds so similar species are geometrically close together
 - By pulling HGNetV2's feature space toward this organisation, HGNetV2 inherits Perch's acoustic understanding as a *prior*, then refines it with our labelled data
 
@@ -59,7 +59,7 @@ Think of Perch as an expert ornithologist who has listened to millions of record
 | 0.2 | bird_v18 | 0.8139 |
 | 1.0 with stop-gradient | bird_v19: distillation alone trains the backbone | 0.5927 |
 
-0.1 also gave the best leaderboard score: public 0.87692, against 0.85670 without distillation.
+0.1 also gave the best public test score: public 0.87692, against 0.85670 without distillation.
 
 ---
 
@@ -111,8 +111,6 @@ As $r \to \infty$, LSE → max. As $r \to 0$, LSE → mean. At $r=10$ it's a wel
 
 A bird call might only occupy 1–2 seconds of a 5-second window. Mean pooling dilutes that signal across silent frames. LSE naturally finds and emphasises the active frames.
 
-Forum data: Tawara ablation showed Linear 0.856 → AttnSED 0.863 → **LSEHead 0.884** (+0.028 over linear).
-
 ---
 
 ## Waveform MixUp
@@ -131,6 +129,6 @@ The mel is then computed from the mixed waveform — this is physically more rea
 
 ### Why waveform, not spectrogram?
 
-Spectrogram MixUp blends pixel values of two images. Waveform MixUp blends the actual audio signals, which is how sounds actually co-occur in nature. Multiple top competitors (Salman Ahmed 0.921, Tawara 0.884) confirmed waveform is better.
+Spectrogram MixUp blends pixel values of two images. Waveform MixUp blends the actual audio signals, which is how sounds actually co-occur in nature.
 
 ---

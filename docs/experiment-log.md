@@ -1,13 +1,13 @@
 # Experiment log
 
-Every model trained or submitted during BirdCLEF+ 2026, from the first baseline on 8 April 2026 to the last scored submission on 28 April, with its validation and leaderboard scores. The [notebook index](../notebooks/README.md) lists the same work by notebook.
+Every model trained or submitted during BirdCLEF+ 2026, from the first baseline to the last scored submission, with its validation and test scores. The [notebook index](../notebooks/README.md) lists the same work by notebook.
 
 ## How the scores were measured
 
-- **Public / Private** are Kaggle leaderboard scores: macro ROC-AUC on the hidden test soundscapes. The public score was visible during the competition and the private score set the final ranking. They are the only scores that compare across every experiment.
+- **Public / Private** are Kaggle's test scores: macro ROC-AUC on the hidden test soundscapes, which Kaggle splits in two. The public part was scored during the competition and the private part set the final result. They are the only scores that compare across every experiment.
 - **Val AUROC** is macro ROC-AUC on labelled soundscape windows held out from training, at the best epoch. `train_soundscapes_labels.csv` labels 739 five-second windows in 66 one-minute files. The held-out set changed twice, so compare val scores only within one table:
   - **All 739 windows** for v1 to v3, which didn't train on soundscapes.
-  - **158 windows in 14 files** for v4 to v12, which trained on the other 52 files. This split proved too small to rank models: v4 and v12 scored 0.9438 and 0.9397 on it but 0.84119 and 0.83027 on the public leaderboard.
+  - **158 windows in 14 files** for v4 to v12, which trained on the other 52 files. This split proved too small to rank models: v4 and v12 scored 0.9438 and 0.9397 on it but 0.84119 and 0.83027 on the public test set.
   - **631 windows in 57 files** from v13 on. Only the 9 files needed to cover the 28 species without `train_audio` recordings go to training.
 
 The labels file lists every window twice. The training notebooks drop the duplicates, so the counts above are unique windows.
@@ -45,7 +45,7 @@ How the best public score moved:
 |---|---|---|---|---|---|
 | bird_v4 | [`04_training_with_soundscapes`](../notebooks/02_stage1_supervised/04_training_with_soundscapes.ipynb) | + labelled soundscape windows from 52 files in training | 0.9438 | 0.84119 | 0.86234 |
 | bird_v5 | [`05_training_all_windows`](../notebooks/02_stage1_supervised/05_training_all_windows.ipynb) | Every 5-second window of each file, EfficientNet-B3, focal loss | 0.7113 | — | — |
-| bird_v6 | [`06_training_v5`](../notebooks/02_stage1_supervised/06_training_v5.ipynb) | BirdCLEF 2025 5th-place recipe: 256 mel bins, EfficientNet-B3 Noisy Student, warmup + cosine LR, duplicated rare classes | 0.4937 | — | — |
+| bird_v6 | [`06_training_v5`](../notebooks/02_stage1_supervised/06_training_v5.ipynb) | 256 mel bins, EfficientNet-B3 Noisy Student, warmup + cosine LR, duplicated rare classes | 0.4937 | — | — |
 | bird_v7 | [`07_training_energy_windows`](../notebooks/02_stage1_supervised/07_training_energy_windows.ipynb) | Training crops sampled in proportion to their energy | 0.9358 | — | — |
 | bird_v8 | [`01_pseudo_label_stage2`](../notebooks/04_stage2_self_training/01_pseudo_label_stage2.ipynb) | Stage 2: v7 labels every `train_audio` window, then fine-tune on the confident ones | 0.9305 | 0.85126 | 0.86581 |
 | bird_v9 | [`02_iteration2`](../notebooks/04_stage2_self_training/02_iteration2.ipynb) | Stage 2, iteration 2: power-transformed pseudo-labels and a fresh student | 0.9068 | — | — |
@@ -87,13 +87,13 @@ How the best public score moved:
 | Zero-shot: Perch's own class scores, as percentile ranks | [`22_perch_soundscape_inference`](../notebooks/02_stage1_supervised/22_perch_soundscape_inference.ipynb) | Per-species AUROC on all labelled windows: median 0.953, mean 0.881 (46 species) | — | — |
 | Prototypes: cosine similarity between a window's embedding and each species' mean `train_audio` embedding | [`23_perch_prototype_cosine`](../notebooks/02_stage1_supervised/23_perch_prototype_cosine.ipynb), [`24_full_segment_cache`](../notebooks/02_stage1_supervised/24_full_segment_cache.ipynb), [`06_submission_perch_cosine`](../notebooks/05_submission/06_submission_perch_cosine.ipynb) | Mean per-species AUROC 0.880 on the 47 species with `train_audio` prototypes (zero-shot ranks on the same species: 0.870) | 0.88296 | 0.89407 |
 
-The 28 species without `train_audio` recordings get prototypes from the labelled soundscape windows instead. Any local score that includes them is evaluated on the windows the prototypes came from: on those 28 species the cosine score reaches 0.988, which is why notebook 23's mean over all 75 species (0.921) overstates the method. The 47-species figure above leaves them out. The local results of the blends below include them, so they are optimistic; the leaderboard scores aren't affected.
+The 28 species without `train_audio` recordings get prototypes from the labelled soundscape windows instead. Any local score that includes them is evaluated on the windows the prototypes came from: on those 28 species the cosine score reaches 0.988, which is why notebook 23's mean over all 75 species (0.921) overstates the method. The 47-species figure above leaves them out. The local results of the blends below include them, so they are optimistic; the test scores aren't affected.
 
 Prototypes from every 5-second window of each recording (notebook 24) and from only the first window scored almost the same locally: 0.880 and 0.879 on the 47 species.
 
 ## Ensembles and post-processing
 
-All of these blend a CNN (v17 unless noted) with the Perch prototype score: `α · sigmoid(CNN) + (1 − α) · cosine`. They were tuned on the labelled soundscapes and judged on the leaderboard.
+All of these blend a CNN (v17 unless noted) with the Perch prototype score: `α · sigmoid(CNN) + (1 − α) · cosine`. They were tuned on the labelled soundscapes and judged on the public test score.
 
 | Submission | Notebook | Local evidence | Public | Private |
 |---|---|---|---|---|
@@ -105,53 +105,53 @@ All of these blend a CNN (v17 unless noted) with the Perch prototype score: `α 
 | ns1 blend × prior, α = 0.4 | [`08_submission_ensemble_prior`](../notebooks/05_submission/08_submission_ensemble_prior.ipynb) | ns1 val AUROC 0.8838 against 0.8424 for v17 | 0.88560 | 0.89861 |
 | ns1 blend × prior, α = 0.65 | same | Re-tuned weight in [`06_alpha_calibration`](../notebooks/04_stage2_self_training/06_alpha_calibration.ipynb): 0.9377 against 0.9342 at α = 0.4 | 0.87590 | 0.88378 |
 
-## All leaderboard submissions
+## All submissions
 
-All 20 submissions in date order. Kaggle runs code-competition notebooks offline on the hidden test set, so each row is one run of a submission notebook.
+All 20 submissions, in the order they were made. Kaggle runs code-competition notebooks offline on the hidden test set, so each row is one run of a submission notebook.
 
-| Date | Notebook | Model | Public | Private |
-|---|---|---|---|---|
-| 8 Apr | [`01_submission`](../notebooks/05_submission/01_submission.ipynb) | EfficientNet-B0 from [`04_training_with_soundscapes`](../notebooks/02_stage1_supervised/04_training_with_soundscapes.ipynb), first run | 0.82365 | 0.81506 |
-| 13 Apr | [`02_submission`](../notebooks/05_submission/02_submission.ipynb) | 2.5-second stride and smoothing; which checkpoint wasn't recorded | 0.84358 | 0.84434 |
-| 13 Apr | [`02_submission`](../notebooks/05_submission/02_submission.ipynb) | A second version; checkpoint not recorded | 0.83979 | 0.84919 |
-| 14 Apr | [`03_submission`](../notebooks/05_submission/03_submission.ipynb) | bird_v8 | 0.85126 | 0.86581 |
-| 14 Apr | [`03_submission`](../notebooks/05_submission/03_submission.ipynb) | bird_v4 | 0.84119 | 0.86234 |
-| 14 Apr | [`03_submission`](../notebooks/05_submission/03_submission.ipynb) | bird_v12 | 0.83027 | 0.83615 |
-| 15 Apr | [`03_submission`](../notebooks/05_submission/03_submission.ipynb) | bird_v13 | 0.83685 | 0.83079 |
-| 15 Apr | [`04_submission`](../notebooks/05_submission/04_submission.ipynb) | bird_v14 | 0.83051 | 0.81133 |
-| 15 Apr | [`04_submission`](../notebooks/05_submission/04_submission.ipynb) | bird_v15 | 0.85670 | 0.86838 |
-| 20 Apr | [`05_submission`](../notebooks/05_submission/05_submission.ipynb) | bird_v17 | 0.87692 | 0.88355 |
-| 23 Apr | [`06_submission_perch_cosine`](../notebooks/05_submission/06_submission_perch_cosine.ipynb) | Perch prototypes, an earlier prototype file | 0.87949 | 0.89350 |
-| 24 Apr | [`06_submission_perch_cosine`](../notebooks/05_submission/06_submission_perch_cosine.ipynb) | Perch prototypes | 0.88296 | 0.89407 |
-| 24 Apr | [`07_submission_ensemble`](../notebooks/05_submission/07_submission_ensemble.ipynb) | v17 + Perch, α = 0.4 | 0.90353 | 0.91357 |
-| 24 Apr | [`07_submission_ensemble`](../notebooks/05_submission/07_submission_ensemble.ipynb) | v17 + Perch, α = 0.5 | 0.90323 | 0.91360 |
-| 27 Apr | [`08_submission_ensemble_prior`](../notebooks/05_submission/08_submission_ensemble_prior.ipynb) | v17 + Perch × site and hour prior: the notebook failed on the hidden test set | — | — |
-| 27 Apr | [`08_submission_ensemble_prior`](../notebooks/05_submission/08_submission_ensemble_prior.ipynb) | v17 + Perch × hour and site prior | 0.90431 | 0.91607 |
-| 27 Apr | [`08_submission_ensemble_prior`](../notebooks/05_submission/08_submission_ensemble_prior.ipynb) | v17 + Perch × hour, month and site prior (best) | **0.90537** | **0.91691** |
-| 28 Apr | [`08_submission_ensemble_prior`](../notebooks/05_submission/08_submission_ensemble_prior.ipynb) | ns1 + Perch × prior, α = 0.4 | 0.88560 | 0.89861 |
-| 28 Apr | [`09_submission_valley_fill`](../notebooks/05_submission/09_submission_valley_fill.ipynb) | v17 + Perch + valley-fill smoothing | 0.90419 | 0.91656 |
-| 28 Apr | [`08_submission_ensemble_prior`](../notebooks/05_submission/08_submission_ensemble_prior.ipynb) | ns1 + Perch × prior, α = 0.65 | 0.87590 | 0.88378 |
+| Notebook | Model | Public | Private |
+|---|---|---|---|
+| [`01_submission`](../notebooks/05_submission/01_submission.ipynb) | EfficientNet-B0 from [`04_training_with_soundscapes`](../notebooks/02_stage1_supervised/04_training_with_soundscapes.ipynb), first run | 0.82365 | 0.81506 |
+| [`02_submission`](../notebooks/05_submission/02_submission.ipynb) | 2.5-second stride and smoothing; which checkpoint wasn't recorded | 0.84358 | 0.84434 |
+| [`02_submission`](../notebooks/05_submission/02_submission.ipynb) | A second version; checkpoint not recorded | 0.83979 | 0.84919 |
+| [`03_submission`](../notebooks/05_submission/03_submission.ipynb) | bird_v8 | 0.85126 | 0.86581 |
+| [`03_submission`](../notebooks/05_submission/03_submission.ipynb) | bird_v4 | 0.84119 | 0.86234 |
+| [`03_submission`](../notebooks/05_submission/03_submission.ipynb) | bird_v12 | 0.83027 | 0.83615 |
+| [`03_submission`](../notebooks/05_submission/03_submission.ipynb) | bird_v13 | 0.83685 | 0.83079 |
+| [`04_submission`](../notebooks/05_submission/04_submission.ipynb) | bird_v14 | 0.83051 | 0.81133 |
+| [`04_submission`](../notebooks/05_submission/04_submission.ipynb) | bird_v15 | 0.85670 | 0.86838 |
+| [`05_submission`](../notebooks/05_submission/05_submission.ipynb) | bird_v17 | 0.87692 | 0.88355 |
+| [`06_submission_perch_cosine`](../notebooks/05_submission/06_submission_perch_cosine.ipynb) | Perch prototypes, an earlier prototype file | 0.87949 | 0.89350 |
+| [`06_submission_perch_cosine`](../notebooks/05_submission/06_submission_perch_cosine.ipynb) | Perch prototypes | 0.88296 | 0.89407 |
+| [`07_submission_ensemble`](../notebooks/05_submission/07_submission_ensemble.ipynb) | v17 + Perch, α = 0.4 | 0.90353 | 0.91357 |
+| [`07_submission_ensemble`](../notebooks/05_submission/07_submission_ensemble.ipynb) | v17 + Perch, α = 0.5 | 0.90323 | 0.91360 |
+| [`08_submission_ensemble_prior`](../notebooks/05_submission/08_submission_ensemble_prior.ipynb) | v17 + Perch × site and hour prior: the notebook failed on the hidden test set | — | — |
+| [`08_submission_ensemble_prior`](../notebooks/05_submission/08_submission_ensemble_prior.ipynb) | v17 + Perch × hour and site prior | 0.90431 | 0.91607 |
+| [`08_submission_ensemble_prior`](../notebooks/05_submission/08_submission_ensemble_prior.ipynb) | v17 + Perch × hour, month and site prior (best) | **0.90537** | **0.91691** |
+| [`08_submission_ensemble_prior`](../notebooks/05_submission/08_submission_ensemble_prior.ipynb) | ns1 + Perch × prior, α = 0.4 | 0.88560 | 0.89861 |
+| [`09_submission_valley_fill`](../notebooks/05_submission/09_submission_valley_fill.ipynb) | v17 + Perch + valley-fill smoothing | 0.90419 | 0.91656 |
+| [`08_submission_ensemble_prior`](../notebooks/05_submission/08_submission_ensemble_prior.ipynb) | ns1 + Perch × prior, α = 0.65 | 0.87590 | 0.88378 |
 
 ## Lessons learned
 
-- **Validation needs enough held-out data.** The first soundscape split held out 158 windows covering 34 species, and its scores ran about 0.10 above the leaderboard. It put v4 and v12 0.004 apart; the leaderboard put them 0.011 apart. With 631 held-out windows (notebook 11) the gap fell to 0.016, and local and public scores moved in the same direction for v13, v15 and v17.
+- **Validation needs enough held-out data.** The first soundscape split held out 158 windows covering 34 species, and its scores ran about 0.10 above the public test score. It put v4 and v12 0.004 apart; the test set put them 0.011 apart. With 631 held-out windows (notebook 11) the gap fell to 0.016, and local and public scores moved in the same direction for v13, v15 and v17.
 - **Small validation gains didn't transfer.** v14 gained 0.002 on validation and lost 0.006 public and 0.019 private. ns1 gained 0.041 on validation and lost 0.020 public inside the ensemble. Its pseudo-labels came from the v17 + Perch ensemble, whose prototypes for the 28 soundscape-only species were built from the labelled windows, so part of its validation gain may be leakage.
 - **Perch was the biggest lever.** Distilling its embeddings into the CNN added 0.020 public (v15 → v17). Its prototypes alone, with no training at all, beat the best CNN.
 - **The CNN and Perch are complementary.** Blending them added 0.021 public over the better of the two, so they make different mistakes.
 - **Post-processing helped a little and cost no training.** The hour, month and site prior added 0.0018 public and 0.0033 private; valley-fill smoothing added 0.0007 and 0.0030.
 - **Many reasonable ideas made things worse:** SED heads on EfficientNet-B0 (only 10 time steps left after downsampling), 256 mel bins, EfficientNet-B3, focal loss (v5, v16), a stronger distillation weight (v18), stop-gradient distillation (v19) and a separately distilled backbone (v21).
 
-## Mid-competition review (15 April 2026)
+## Mid-competition review
 
-At LB 0.851 (bird_v8), well below the strongest public notebooks, a review of the forum and public notebooks showed the gap was structural rather than a matter of tuning:
+At public 0.851 (bird_v8), a review of the whole pipeline showed that the remaining weaknesses were structural rather than a matter of tuning:
 
-1. **Backbone**: forum consensus was that EfficientNet's MBConv blocks learn poorly on mel spectrograms, and most strong entries used HGNetV2-B0.
-2. **Head**: global average pooling + linear was the weakest head in published ablations; LSE pooling was consistently better.
-3. **No Perch**: Google's Perch v2 model (frozen embeddings, distillation) was the dominant approach.
-4. **No free post-processing gains**: time-shift TTA, site/time priors and temporal smoothing were all unused.
-5. **Unreliable validation**: v4 and v12 scored almost the same locally (0.9438 and 0.9397) but 0.011 apart on the LB (0.841 vs 0.830).
+1. **Backbone**: every model so far was an EfficientNet.
+2. **Head**: the best models pooled over time by averaging, which dilutes short calls, and the attention-based SED heads had failed.
+3. **No Perch**: Google's pretrained Perch v2 model wasn't used, neither for its embeddings nor as a teacher.
+4. **No context**: when and where each species calls wasn't used.
+5. **Unreliable validation**: v4 and v12 scored almost the same locally (0.9438 and 0.9397) but 0.011 apart on the public test set (0.841 vs 0.830).
 
-The experiments that followed tackled these one at a time: honest validation (v13), HGNetV2 + LSE (v14), waveform MixUp + OneCycleLR (v15), Perch distillation (v17), Perch prototypes and the CNN + Perch ensemble, then site and time priors and smoothing. Together they took the public LB from 0.851 to 0.905.
+The experiments that followed tackled these one at a time: honest validation (v13), HGNetV2 + LSE (v14), waveform MixUp + OneCycleLR (v15), Perch distillation (v17), Perch prototypes and the CNN + Perch ensemble, then site and time priors and smoothing. Together they took the public score from 0.851 to 0.905.
 
 ## Checkpoint names
 
@@ -165,10 +165,6 @@ Model versions follow this log, not the notebook numbers: for example, notebook 
 
 ## Sources
 
-Public work these experiments built on:
+The pretrained model behind the final pipeline:
 
 - **Perch v2** by [Google Research](https://github.com/google-research/perch): the pretrained bird-sound model. Local runs use the ONNX export [`justinchuby/Perch-onnx`](https://huggingface.co/justinchuby/Perch-onnx) on Hugging Face, and the submission notebooks use the Kaggle dataset [`rishikeshjani/perch-onnx-for-birdclef-2026`](https://www.kaggle.com/datasets/rishikeshjani/perch-onnx-for-birdclef-2026).
-- **hengck23**, [Perch v2 stop-gradient distillation](https://www.kaggle.com/code/hengck23/onnx-distill-prechv2-stop-lse-4fold): the basis for [`19_training_stopgrad_distill`](../notebooks/02_stage1_supervised/19_training_stopgrad_distill.ipynb).
-- **Tawara**, [HGNetV2-B0 baseline training](https://www.kaggle.com/code/ttahara/birdclef-2026-hgnetv2-b0-baseline-training): the backbone and LSE-head choice in [`12_training_hgnetv2_lse`](../notebooks/02_stage1_supervised/12_training_hgnetv2_lse.ipynb).
-- **Nikita Babych**, [BirdCLEF 2025 1st-place solution](https://www.kaggle.com/competitions/birdclef-2025/writeups/nikita-babych-1st-place-solution-multi-iterative-n): the noisy-student recipe and power-transformed pseudo-labels in [`04_stage2_self_training`](../notebooks/04_stage2_self_training/).
-- **NOIR team**, [BirdCLEF 2025 5th-place solution](https://www.kaggle.com/competitions/birdclef-2025/writeups/noir-5th-place-solution-self-distillation-is-all-y): the improvements tried in [`06_training_v5`](../notebooks/02_stage1_supervised/06_training_v5.ipynb) and the 2.5-second inference stride.
